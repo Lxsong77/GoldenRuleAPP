@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Golden Rule App</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <h1 class="mb-4">Golden Rule Construction – Web App</h1>
+
+  <ul class="nav nav-tabs mb-3" id="tabNav">
+    <li class="nav-item">
+      <button class="nav-link active" data-target="#tab-employees">Employees</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-target="#tab-cert">Certificates</button>
+    </li>
+    <li class="nav-item">
+    <button class="nav-link" data-target="#tab-rqcc">RQCC</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-target="#tab-attendance">Attendance</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-target="#tab-payroll">Payroll</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-target="#tab-reports">Reports</button>
+    </li>
+  </ul>
+
+  <!-- Employees tab -->
+  <div id="tab-employees" class="tab-pane active">
+    <h3>Employees & Availability</h3>
+    <div class="mb-2">
+      <button class="btn btn-primary btn-sm" id="btn-emp-list">Load Employee Contact List (EMPLOYEE)</button>
+      <button class="btn btn-secondary btn-sm" id="btn-retirement">Employee Retirement View (View_EmployeeRetirement)</button>
+    </div>
+    <div class="border rounded p-3 mb-3">
+      <h5>Availability Check (sp_FindQualifiedEmployeeAvailability)</h5>
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label class="form-label">RQCCName</label>
+          <input type="text" class="form-control" id="rqcc-name-input" placeholder="e.g. LevelA-AE">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button class="btn btn-outline-primary w-100" id="btn-availability">Check Availability</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificates tab -->
+  <div id="tab-cert" class="tab-pane" style="display:none">
+    <h3>Certificates & RQCC</h3>
+    <div class="mb-2">
+      <button class="btn btn-primary btn-sm" id="btn-rqcc-list">List RQCC Definitions (RQCC)</button>
+      <button class="btn btn-secondary btn-sm" id="btn-emp-certs">View Employee Certificates (View_EmployeeCertificate)</button>
+      <button class="btn btn-warning btn-sm" id="btn-expiring-rqcc">Expiring within 90 days (View_EmployeeRQCC)</button>
+    </div>
+    <div class="border rounded p-3 mb-3">
+      <h5>Assign Certificate to Employee (tests constraints & trigger logic around qualifications)</h5>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label">CertificateName</label>
+          <input type="text" class="form-control" id="assign-cert-name" placeholder="e.g. Building Engineer">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">EmployeeID</label>
+          <input type="number" class="form-control" id="assign-cert-empid">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn btn-outline-primary w-100" id="btn-assign-cert">Assign Certificate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance tab -->
+  <div id="tab-attendance" class="tab-pane" style="display:none">
+    <h3>Attendance & Audit Trigger</h3>
+    <div class="mb-2">
+      <button class="btn btn-primary btn-sm" id="btn-att-list">List Attendance (ATTENDANCE)</button>
+      <button class="btn btn-secondary btn-sm" id="btn-att-audit">View Attendance Audit Log (Attendance_AuditLog)</button>
+    </div>
+    <div class="border rounded p-3 mb-3">
+      <h5>Update Attendance Row (fires trg_AuditAttendanceChanges)</h5>
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label">EmployeeID</label>
+          <input type="number" class="form-control" id="att-empid">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Month (YYYY-MM-01)</label>
+          <input type="text" class="form-control" id="att-month" placeholder="2024-11-01">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">AbsentDay</label>
+          <input type="number" class="form-control" id="att-absent">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">OverTime</label>
+          <input type="number" class="form-control" id="att-overtime">
+        </div>
+      </div>
+      <div class="mt-2">
+        <button class="btn btn-outline-primary" id="btn-att-update">Update Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payroll tab -->
+  <div id="tab-payroll" class="tab-pane" style="display:none">
+    <h3>Payroll (Stored Procedures)</h3>
+    <div class="border rounded p-3 mb-3">
+        <h5>Run Monthly Payroll – sp_CalculateMonthlyPayroll</h5>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label">Month</label>
+            <input type="month" class="form-control" id="payroll-month">
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-primary w-100" id="btn-run-payroll">Run Payroll</button>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-outline-secondary w-100" id="btn-view-payroll-month">
+              View Payroll Rows for Month
+            </button>
+          </div>
+        </div>
+      </div>
+      
+
+    <div class="border rounded p-3 mb-3">
+      <h5>Run December Bonus – sp_CalculateDecemberBonus</h5>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label">Year</label>
+          <input type="number" class="form-control" id="bonus-year" value="2024">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn btn-success w-100" id="btn-run-december-bonus">Run December Bonus</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="border rounded p-3 mb-3">
+      <h5>Employee Payroll Report – sp_GenerateEmployeePayrollReport</h5>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label">EmployeeID</label>
+          <input type="number" class="form-control" id="report-empid">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Month</label>
+          <input type="month" class="form-control" id="report-month">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn btn-outline-primary w-100" id="btn-emp-report">Get Payroll Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports tab -->
+  <div id="tab-reports" class="tab-pane" style="display:none">
+    <h3>Financial & Project Reports</h3>
+    <div class="border rounded p-3 mb-3">
+      <h5>Annual Company Income – sp_CalculateAnnualCompanyIncome</h5>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label">Year</label>
+          <input type="number" class="form-control" id="annual-year" value="2024">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn btn-secondary w-100" id="btn-annual-income">Get Annual Income</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="border rounded p-3 mb-3">
+      <h5>Project Contractor Costs – View_ProjectContractor_Costs</h5>
+      <button class="btn btn-primary btn-sm" id="btn-project-costs">Load Project Contractor Costs</button>
+    </div>
+  </div>
+
+  <hr>
+  <h4>Output</h4>
+  <div id="output" class="mt-4"></div>
+</div>
+
+
+<script>
+const output = document.getElementById('output');
+
+function show(data) {
+  output.innerHTML = '';
+
+  // 1. Error check
+  if (data && data.error) {
+    output.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+    return;
+  }
+
+  // 2. Handle Arrays (Lists)
+  if (Array.isArray(data) && data.length > 0) {
+    createTable(data);
+    return;
+  }
+
+  // 3. Handle Single Objects (like your Income report)
+  if (typeof data === 'object' && data !== null) {
+    createTable([data]); // Wrap in array to reuse table logic
+    return;
+  }
+
+  // 4. Fallback
+  const pre = document.createElement('pre');
+  pre.className = 'bg-white p-3 border rounded';
+  pre.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  output.appendChild(pre);
+}
+
+function createTable(dataArray) {
+  const table = document.createElement('table');
+  table.className = 'table table-striped table-bordered table-hover';
+
+  // --- Header ---
+  const thead = document.createElement('thead');
+  thead.className = 'table-light';
+  const trHead = document.createElement('tr');
+  const headers = Object.keys(dataArray[0]); 
+  
+  headers.forEach(key => {
+    const th = document.createElement('th');
+    th.textContent = key;
+    th.scope = "col";
+    trHead.appendChild(th);
+  });
+  thead.appendChild(trHead);
+  table.appendChild(thead);
+
+  // --- Body ---
+  const tbody = document.createElement('tbody');
+  
+  dataArray.forEach(row => {
+    const tr = document.createElement('tr');
+    headers.forEach(key => {
+      const td = document.createElement('td');
+      let val = row[key];
+
+      // --- CURRENCY FORMATTING LOGIC ---
+      // If the column name looks like money and the value is a number
+      if (looksLikeMoney(key) && !isNaN(val) && val !== null) {
+        val = new Intl.NumberFormat('en-US', { 
+          style: 'currency', 
+          currency: 'USD' 
+        }).format(val);
+      }
+      
+      td.textContent = val !== null ? val : '';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  output.appendChild(table);
+}
+
+// Helper: keywords to trigger currency formatting
+function looksLikeMoney(key) {
+  const lowerKey = key.toLowerCase();
+  return lowerKey.includes('income') || 
+         lowerKey.includes('salary') || 
+         lowerKey.includes('bonus') || 
+         lowerKey.includes('cost') || 
+         lowerKey.includes('price');
+}
+
+// ... (Keep your existing safeFetch and event listeners below here) ...
+async function safeFetch(url, options = {}) {
+  try {
+    const res  = await fetch(url, options);
+    const text = await res.text();
+
+    let data;
+    try { data = JSON.parse(text); }
+    catch { data = text; }
+
+    if (!res.ok) {
+      show({ error: 'HTTP ' + res.status, body: data });
+    } else {
+      show(data);
+    }
+  } catch (err) {
+    show({ fetchError: String(err) });
+  }
+}
+
+// ... (Paste the rest of your button event listeners here) ...
+// (The listeners from your previous code: btn-emp-list, btn-retirement, etc.)
+document.querySelectorAll('#tabNav .nav-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tabNav .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.getAttribute('data-target');
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+      pane.style.display = (pane.id === target.substring(1) ? 'block' : 'none');
+    });
+  });
+});
+
+document.getElementById('btn-emp-list').onclick = () => safeFetch('api/employee_controller.php?action=list');
+document.getElementById('btn-retirement').onclick = () => safeFetch('api/employee_controller.php?action=retirement');
+document.getElementById('btn-availability').onclick = () => {
+  const rqccName = document.getElementById('rqcc-name-input').value.trim();
+  if (!rqccName) { show('Please enter RQCCName.'); return; }
+  safeFetch('api/employee_controller.php?action=availability&rqcc_name=' + encodeURIComponent(rqccName));
+};
+document.getElementById('btn-rqcc-list').onclick = () => safeFetch('api/certificate_controller.php?action=rqcc_list');
+document.getElementById('btn-emp-certs').onclick = () => safeFetch('api/certificate_controller.php?action=employee_certs');
+document.getElementById('btn-expiring-rqcc').onclick = () => safeFetch('api/certificate_controller.php?action=expiring&days=90');
+document.getElementById('btn-assign-cert').onclick = () => {
+  const name  = document.getElementById('assign-cert-name').value.trim();
+  const empId = parseInt(document.getElementById('assign-cert-empid').value, 10);
+  if (!name || !empId) { show('CertificateName and EmployeeID required.'); return; }
+  safeFetch('api/certificate_controller.php?action=assign', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({CertificateName: name, EmployeeID: empId})
+  });
+};
+document.getElementById('btn-att-list').onclick = () => safeFetch('api/attendance_controller.php?action=list');
+document.getElementById('btn-att-audit').onclick = () => safeFetch('api/attendance_controller.php?action=audit_log');
+document.getElementById('btn-att-update').onclick = () => {
+  const empId   = parseInt(document.getElementById('att-empid').value, 10);
+  const month   = document.getElementById('att-month').value.trim();
+  const absent  = parseInt(document.getElementById('att-absent').value, 10);
+  const overtime= parseInt(document.getElementById('att-overtime').value, 10);
+  if (!empId || !month) { show('EmployeeID and Month required.'); return; }
+  safeFetch('api/attendance_controller.php?action=update', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      EmployeeID: empId,
+      Month: month,
+      AbsentDay: isNaN(absent) ? 0 : absent,
+      OverTime: isNaN(overtime) ? 0 : overtime
+    })
+  });
+};
+document.getElementById('btn-run-payroll').onclick = () => {
+  const month = document.getElementById('payroll-month').value;
+  if (!month) { show('Select a month.'); return; }
+  safeFetch('api/payroll_controller.php?action=run_monthly', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ month })
+  });
+};
+document.getElementById('btn-view-payroll-month').onclick = () => {
+  const month = document.getElementById('payroll-month').value;
+  if (!month) { show('Select a month.'); return; }
+  safeFetch('api/payroll_controller.php?action=list_month&month=' + encodeURIComponent(month));
+};
+document.getElementById('btn-run-december-bonus').onclick = () => {
+  const year = parseInt(document.getElementById('bonus-year').value, 10);
+  if (!year) { show('Enter a year.'); return; }
+  safeFetch('api/payroll_controller.php?action=run_december_bonus', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({year})
+  });
+};
+document.getElementById('btn-emp-report').onclick = () => {
+  const empId = parseInt(document.getElementById('report-empid').value, 10);
+  const month = document.getElementById('report-month').value;
+  if (!empId || !month) { show('EmployeeID and Month required.'); return; }
+  safeFetch('api/payroll_controller.php?action=employee_report' + '&employee_id=' + empId + '&month=' + encodeURIComponent(month));
+};
+document.getElementById('btn-annual-income').onclick = () => {
+  const year = parseInt(document.getElementById('annual-year').value, 10);
+  if (!year) { show('Enter a year.'); return; }
+  safeFetch('api/report_controller.php?action=annual_income&year=' + year);
+};
+document.getElementById('btn-project-costs').onclick = () => safeFetch('api/report_controller.php?action=project_costs');
+</script>
+</body>
+</html>
